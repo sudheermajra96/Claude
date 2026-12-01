@@ -1,0 +1,638 @@
+<title>Mot à Mot</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a learner's newspaper, calm and clear
+   IDEA a small French daily printed for beginners: masthead, front page, stories
+   PICTURE each story carries a drawn illustration; the reader text itself is the working thing
+   COLOUR pure white ground, ink black, French blue lead, red accent for the held word
+   TYPE DM Serif Display headlines + Source Sans 3 text
+   LAYOUT laptop: masthead band, lead story wide with art, others in a grid; phone: stacked cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111318);--ink:light-dark(#121212,#f1f1ec);--mute:light-dark(#5b5f6a,#a4a9b5);--blue:light-dark(#1d3fd0,#8ea4ff);--blueBg:light-dark(#1d3fd0,#18224a);--onBlue:#fff;--red:light-dark(#d9302a,#ff7a6e);--card:light-dark(#f4f6fb,#1b1e26);--line:light-dark(#dde1ea,#2c313c);--sky:light-dark(#dfe7ff,#1e2a52);--hl:light-dark(#ffe1dc,#4a2320)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--blue)}
+.mast{background:var(--blueBg);color:var(--onBlue);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:0}
+.mast .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.35)}
+.mast h1{font-size:clamp(40px,7vw,64px);cursor:pointer}
+.mast .sub{opacity:.85;font-size:15px;margin:2px 0 6px}
+.nav{display:flex;gap:4px;flex-wrap:wrap;padding-block:8px}
+.nav button{background:none;border:0;padding:10px 14px;border-radius:999px;font-weight:600;color:var(--onBlue);opacity:.8;min-height:44px}
+.nav button[aria-current=true]{background:#fff;color:#1d3fd0;opacity:1}
+.nav .count{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--red);color:#fff;font-size:13px;line-height:22px;text-align:center}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-block:22px 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:8px 16px;border-radius:999px;font-weight:600;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hint{color:var(--mute);font-size:15px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px;padding-block:14px 48px}
+.card{display:flex;flex-direction:column;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line);text-align:left;padding:0}
+.card:hover{border-color:var(--blue)}
+.card .art{height:170px;background:var(--sky);position:relative}
+.card .art svg{position:absolute;inset:0;width:100%;height:100%}
+.card .txt{padding:16px 18px 20px;display:flex;flex-direction:column;gap:8px}
+.card h2{font-size:26px}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.meta{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.lvl{font-weight:700;font-size:13px;padding:2px 9px;border-radius:99px;background:var(--blue);color:var(--bg)}
+.lvl.a2{background:var(--red)}
+.done{color:var(--blue);font-weight:600}
+@media(min-width:900px){.grid .card:first-child{grid-column:span 2;flex-direction:row}.grid .card:first-child .art{height:auto;flex:1 1 55%;min-height:300px}.grid .card:first-child .txt{flex:1 1 45%;justify-content:center;padding:28px}.grid .card:first-child h2{font-size:40px}}
+.reader{max-width:760px;margin:0 auto;padding-block:20px 120px}
+.back{background:none;border:0;padding:10px 0;color:var(--blue);font-weight:600;min-height:44px}
+.reader .art{height:clamp(180px,32vw,300px);border-radius:14px;overflow:hidden;background:var(--sky);position:relative;margin:8px 0 22px}
+.reader .art svg{position:absolute;inset:0;width:100%;height:100%}
+.reader h2{font-size:clamp(34px,5vw,48px);margin:8px 0 6px}
+.en-h{color:var(--mute);margin:0 0 14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border-block:1px solid var(--line);padding-block:10px;margin-bottom:20px}
+.switch{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;min-height:44px}
+.switch input{width:20px;height:20px;accent-color:var(--blue)}
+.text{font-size:clamp(20px,2.4vw,23px);line-height:1.75}
+.sent{margin:0 0 14px}
+.sent .en{display:block;font-size:16px;line-height:1.5;color:var(--mute);margin-top:2px}
+.text .w{border-radius:4px;padding:0 1px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer;background-image:linear-gradient(var(--hl),var(--hl));background-repeat:no-repeat;background-size:0% 100%;transition:background-size 0s}
+.text .w.pressing{background-size:100% 100%;transition:background-size .45s linear}
+.text .w.on{background-size:100% 100%;box-shadow:inset 0 -2px 0 var(--red)}
+.text .w.saved{text-decoration:underline dotted var(--blue) 2px;text-underline-offset:5px}
+.text{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 16px;font-weight:600;min-height:44px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;margin:0 auto;max-width:560px;background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:20px max(20px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-right,0px));animation:up .18s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}.text .w.pressing{transition:none}}
+.sheet .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sheet .fr{font-family:"DM Serif Display",Georgia,serif;font-size:38px;line-height:1.1;color:var(--red)}
+.sheet .mean{font-size:22px;font-weight:700;margin:6px 0 2px}
+.sheet .note{color:var(--mute);margin:0}
+.sheet .phr{margin:12px 0 0;padding:10px 12px;background:var(--card);border-radius:10px;font-size:16px}
+.sheet .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.x{border:0;background:var(--card);width:44px;height:44px;border-radius:99px;font-size:22px;line-height:1;flex:none}
+.words{max-width:760px;margin:0 auto;padding-block:24px 80px}
+.words h2,.paste h2{font-size:40px;margin-bottom:6px}
+.wl{list-style:none;padding:0;margin:20px 0 0;border-top:1px solid var(--line)}
+.wl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.wl .f{font-family:"DM Serif Display",Georgia,serif;font-size:24px}
+.wl .e{color:var(--mute);font-size:16px}
+.wl .e.hide{filter:blur(6px)}
+.empty{padding:40px 0;color:var(--mute)}
+.paste{max-width:760px;margin:0 auto;padding-block:24px 80px}
+textarea{width:100%;min-height:180px;font:16px/1.5 inherit;font-family:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);margin:12px 0}
+.foot{color:var(--mute);font-size:14px;padding-block:0 32px}
+</style>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="top">
+      <div><h1 id="home">Mot à Mot</h1><p class="sub">Easy French news for A1–A2 learners</p></div>
+      <p class="sub" id="today"></p>
+    </div>
+    <nav class="nav" aria-label="Sections">
+      <button data-go="home">Les nouvelles</button>
+      <button data-go="mots">Mes mots<span class="count" id="cnt">0</span></button>
+      <button data-go="coller">Paste a text</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div id="pop"></div>
+
+<script>
+{
+// ---------- Stories (written for learners in news style) ----------
+const STORIES = [
+ {id:"neige",lvl:"A1",art:"snow",t:"Il neige à Paris",te:"It is snowing in Paris",s:[
+  ["Aujourd'hui, il neige à Paris.","Today, it is snowing in Paris."],
+  ["Il fait très froid : il fait moins deux degrés.","It is very cold: it is minus two degrees."],
+  ["Les enfants sont contents.","The children are happy."],
+  ["Ils jouent dans le parc avec leurs amis.","They play in the park with their friends."],
+  ["Mais les bus ont des problèmes.","But the buses have problems."],
+  ["Beaucoup de gens vont au travail à pied.","Many people go to work on foot."],
+  ["Demain, il va faire beau.","Tomorrow, the weather will be nice."]]},
+ {id:"noel",lvl:"A1",art:"market",t:"Le marché de Noël ouvre à Strasbourg",te:"The Christmas market opens in Strasbourg",s:[
+  ["Le marché de Noël de Strasbourg ouvre cette semaine.","The Strasbourg Christmas market opens this week."],
+  ["C'est un marché très célèbre en France.","It is a very famous market in France."],
+  ["Il y a trois cents petites maisons en bois.","There are three hundred little wooden houses."],
+  ["On peut acheter des cadeaux, des gâteaux et du vin chaud.","You can buy presents, cakes and mulled wine."],
+  ["Le marché est ouvert tous les jours de dix heures à vingt heures.","The market is open every day from 10 am to 8 pm."],
+  ["Beaucoup de touristes visitent la ville en décembre.","Many tourists visit the city in December."]]},
+ {id:"chat",lvl:"A1",art:"cat",t:"Un chat dans le train",te:"A cat on the train",s:[
+  ["Un petit chat voyage seul dans un train.","A little cat travels alone on a train."],
+  ["Le train va de Lyon à Marseille.","The train goes from Lyon to Marseille."],
+  ["Une femme trouve le chat sous un siège.","A woman finds the cat under a seat."],
+  ["Le chat a faim et il est fatigué.","The cat is hungry and tired."],
+  ["La femme appelle la police.","The woman calls the police."],
+  ["Le soir, le chat retrouve sa famille.","In the evening, the cat finds its family again."],
+  ["Le chat s'appelle Biscuit.","The cat is called Biscuit."]]},
+ {id:"velo",lvl:"A2",art:"bike",t:"Les jeunes prennent le vélo",te:"Young people are taking up the bike",s:[
+  ["En France, les jeunes utilisent de plus en plus le vélo.","In France, young people use the bike more and more."],
+  ["Selon une nouvelle étude, ils sont deux fois plus nombreux qu'il y a dix ans.","According to a new study, there are twice as many as ten years ago."],
+  ["Pour eux, le vélo est moins cher que la voiture et meilleur pour la planète.","For them, the bike is cheaper than the car and better for the planet."],
+  ["Dans les grandes villes, il y a maintenant beaucoup de pistes cyclables.","In big cities, there are now many bike lanes."],
+  ["Pourtant, certaines personnes ont peur de rouler à côté des voitures.","However, some people are afraid to ride next to cars."],
+  ["La mairie de Paris veut construire cent kilomètres de pistes en plus avant 2030.","Paris city hall wants to build a hundred more kilometres of lanes before 2030."]]},
+ {id:"baleine",lvl:"A2",art:"whale",t:"Une baleine près de la plage",te:"A whale near the beach",s:[
+  ["Hier matin, des pêcheurs ont vu une baleine près d'une plage en Bretagne.","Yesterday morning, fishermen saw a whale near a beach in Brittany."],
+  ["L'animal mesurait environ quinze mètres.","The animal was about fifteen metres long."],
+  ["Les habitants sont venus pour la regarder et prendre des photos.","Local people came to watch it and take photos."],
+  ["Les scientifiques pensent que la baleine s'est perdue.","Scientists think the whale got lost."],
+  ["Elle est restée deux heures dans la baie, puis elle est repartie vers l'océan.","It stayed two hours in the bay, then it went back towards the ocean."],
+  ["« C'était un moment magique », a dit une jeune femme.","“It was a magical moment,” said a young woman."]]},
+ {id:"pain",lvl:"A2",art:"bread",t:"Le prix du pain augmente",te:"The price of bread is going up",s:[
+  ["Depuis le mois de septembre, le prix de la baguette a augmenté dans beaucoup de boulangeries.","Since September, the price of the baguette has gone up in many bakeries."],
+  ["Aujourd'hui, une baguette coûte en moyenne un euro vingt.","Today, a baguette costs €1.20 on average."],
+  ["Les boulangers expliquent que la farine et l'électricité sont plus chères.","Bakers explain that flour and electricity are more expensive."],
+  ["Les clients ne sont pas contents, mais ils continuent d'acheter du pain tous les jours.","Customers are not happy, but they keep buying bread every day."],
+  ["Pour les Français, la baguette reste un symbole important.","For French people, the baguette remains an important symbol."],
+  ["Depuis 2022, elle est sur la liste du patrimoine de l'UNESCO.","Since 2022, it has been on UNESCO's heritage list."]]}
+];
+
+// ---------- Dictionary: word | meaning | note ----------
+const DICT_SRC = `
+à|to, at, in|preposition
+a|has|avoir (to have) · il/elle a
+acheter|to buy|verb
+amis|friends|ami (m.) plural
+animal|animal|noun, masc.
+ans|years|an (m.) plural
+appelle|calls|appeler · elle appelle; s'appeler = to be called
+au|to the, at the|à + le
+augmente|goes up, increases|augmenter
+augmenté|increased|augmenter · past participle
+aujourd'hui|today|adverb
+avant|before|preposition
+avec|with|preposition
+baguette|baguette, French loaf|noun, fem.
+baie|bay|noun, fem.
+baleine|whale|noun, fem.
+beau|nice, beautiful|il fait beau = the weather is nice
+beaucoup|a lot, many|beaucoup de = many / a lot of
+biscuit|Biscuit (a name)|also means biscuit, cookie
+bois|wood|en bois = made of wood
+boulangeries|bakeries|boulangerie (f.) plural
+boulangers|bakers|boulanger (m.) plural
+bretagne|Brittany|region in north-west France
+bus|bus, buses|noun, masc.
+c'|it, this|ce before a vowel · c'est = it is
+cadeaux|presents, gifts|cadeau (m.) plural
+célèbre|famous|adjective
+cent|a hundred|number
+cents|hundred|trois cents = 300
+certaines|some, certain|adjective, fem. plural
+cette|this|ce (m.) / cette (f.)
+chat|cat|noun, masc.
+chaud|hot, warm|vin chaud = mulled wine
+cher|expensive|adjective, masc.
+chères|expensive|cher · fem. plural
+clients|customers|client (m.) plural
+construire|to build|verb
+content|happy|adjective
+contents|happy|content · masc. plural
+continuent|continue, keep on|continuer · ils continuent
+côté|side|à côté de = next to
+coûte|costs|coûter · elle coûte
+cyclables|for bikes|pistes cyclables = bike lanes
+d'|of, from|de before a vowel
+dans|in|preposition
+de|of, from|preposition
+décembre|December|noun, masc.
+degrés|degrees|degré (m.) plural
+demain|tomorrow|adverb
+depuis|since, for|preposition
+des|some; of the|plural article
+deux|two|number
+dit|said|dire · a dit = said
+dix|ten|number
+du|some; of the|de + le
+eux|them|stressed pronoun
+électricité|electricity|noun, fem.
+elle|she, it|pronoun
+en|in; made of|preposition
+enfants|children|enfant plural
+environ|about, around|adverb
+est|is|être (to be) · il/elle est
+et|and|conjunction
+étude|study|noun, fem.
+était|was|être · imperfect
+euro|euro|noun, masc.
+expliquent|explain|expliquer · ils expliquent
+faim|hunger|avoir faim = to be hungry
+faire|to do, to make|il va faire beau = it will be nice
+fait|does, makes|faire · il fait froid = it's cold
+famille|family|noun, fem.
+farine|flour|noun, fem.
+fatigué|tired|adjective
+femme|woman, wife|noun, fem.
+fois|times|deux fois = twice
+france|France|country, fem.
+français|French people; French|noun / adjective
+froid|cold|il fait froid = it is cold
+gâteaux|cakes|gâteau (m.) plural
+gens|people|noun, plural
+grandes|big|grand · fem. plural
+habitants|inhabitants, locals|habitant (m.) plural
+heures|hours, o'clock|heure (f.) plural
+hier|yesterday|adverb
+il|he, it|pronoun
+ils|they|pronoun, masc. plural
+important|important|adjective
+jeune|young|adjective
+jeunes|young people|jeune plural
+jouent|play|jouer · ils jouent
+jours|days|jour (m.) · tous les jours = every day
+kilomètres|kilometres|kilomètre (m.) plural
+l'|the|le / la before a vowel
+la|the; her, it|article, fem. · object pronoun
+le|the|article, masc.
+les|the|article, plural
+leurs|their|plural possessive
+liste|list|noun, fem.
+lyon|Lyon|city in France
+magique|magical|adjective
+mairie|town hall, city council|noun, fem.
+mais|but|conjunction
+maisons|houses|maison (f.) plural
+maintenant|now|adverb
+marché|market|noun, masc.
+marseille|Marseille|city in France
+matin|morning|noun, masc.
+meilleur|better|bon → meilleur
+mesurait|measured|mesurer · imperfect
+mètres|metres|mètre (m.) plural
+moins|less, minus|moins cher = cheaper
+mois|month|noun, masc.
+moment|moment|noun, masc.
+moyenne|average|en moyenne = on average
+ne|not|ne … pas = not
+neige|snows; snow|neiger · il neige = it's snowing
+noël|Christmas|noun, masc.
+nombreux|numerous, many|adjective
+nouvelle|new|nouveau (m.) / nouvelle (f.)
+océan|ocean|noun, masc.
+on|one, we, people|pronoun
+ont|have|avoir · ils ont
+ouvert|open|adjective / ouvrir past participle
+ouvre|opens|ouvrir · il ouvre
+pain|bread|noun, masc.
+paris|Paris|capital of France
+parc|park|noun, masc.
+pas|not|ne … pas = not
+patrimoine|heritage|noun, masc.
+pêcheurs|fishermen|pêcheur (m.) plural
+pensent|think|penser · ils pensent
+perdue|lost|perdre · past participle, fem. · se perdre = to get lost
+personnes|people, persons|personne (f.) plural
+petit|small, little|adjective, masc.
+petites|small, little|petit · fem. plural
+peur|fear|avoir peur = to be afraid
+peut|can|pouvoir · on peut = you can
+photos|photos|photo (f.) plural
+pied|foot|à pied = on foot
+pistes|lanes, tracks|piste (f.) plural
+plage|beach|noun, fem.
+planète|planet|noun, fem.
+plus|more|de plus en plus = more and more
+police|police|noun, fem.
+pour|for, in order to|preposition
+pourtant|however, yet|adverb
+prendre|to take|verb
+prennent|take, take up|prendre · ils prennent
+près|near|près de = near
+prix|price|noun, masc.
+problèmes|problems|problème (m.) plural
+puis|then|adverb
+qu'|that, than|que before a vowel
+que|that, than|conjunction
+quinze|fifteen|number
+regarder|to watch, to look at|verb
+repartie|left again, went back|repartir · past participle, fem.
+reste|remains, stays|rester · elle reste
+restée|stayed|rester · past participle, fem.
+retrouve|finds again|retrouver · il retrouve
+rouler|to ride, to drive|verb
+s'|himself, herself, itself|se before a vowel (reflexive)
+sa|his, her, its|possessive, fem.
+scientifiques|scientists|scientifique plural
+selon|according to|preposition
+semaine|week|noun, fem.
+septembre|September|noun, masc.
+seul|alone|adjective
+siège|seat|noun, masc.
+soir|evening|noun, masc.
+sont|are|être · ils sont
+sous|under|preposition
+strasbourg|Strasbourg|city in eastern France
+sur|on|preposition
+symbole|symbol|noun, masc.
+tous|all, every|tous les jours = every day
+touristes|tourists|touriste plural
+train|train|noun, masc.
+travail|work, job|noun, masc.
+très|very|adverb
+trois|three|number
+trouve|finds|trouver · elle trouve
+un|a, one|article, masc.
+une|a, one|article, fem.
+unesco|UNESCO|UN culture agency
+utilisent|use|utiliser · ils utilisent
+va|goes; will|aller · il va faire = it will do
+vélo|bike|noun, masc.
+venus|came|venir · sont venus = came
+vers|towards|preposition
+veut|wants|vouloir · elle veut
+ville|city, town|noun, fem.
+villes|cities, towns|ville plural
+vin|wine|noun, masc.
+vingt|twenty|number
+visitent|visit|visiter · ils visitent
+voiture|car|noun, fem.
+voitures|cars|voiture plural
+vont|go|aller · ils vont
+voyage|travels; trip|voyager · il voyage / un voyage
+vu|saw, seen|voir · ont vu = saw
+y|there|il y a = there is / there are
+je|I|pronoun
+j'|I|je before a vowel
+tu|you|pronoun, informal
+nous|we|pronoun
+vous|you|pronoun, formal or plural
+suis|am|être · je suis
+es|are|être · tu es
+sommes|are|être · nous sommes
+êtes|are|être · vous êtes
+ai|have|avoir · j'ai
+as|have|avoir · tu as
+avons|have|avoir · nous avons
+avez|have|avoir · vous avez
+n'|not|ne before a vowel
+qui|who, which|pronoun
+quoi|what|pronoun
+où|where|adverb
+quand|when|adverb
+comment|how|adverb
+pourquoi|why|adverb
+oui|yes|
+non|no|
+bien|well, good|adverb
+aussi|also, too|adverb
+encore|again, still|adverb
+toujours|always, still|adverb
+jamais|never|ne … jamais
+ou|or|conjunction
+si|if; so|conjunction / adverb
+par|by, through|preposition
+chez|at the home of|preposition
+entre|between|preposition
+après|after|preposition
+pendant|during|preposition
+ce|this, that|ce (m.) / cette (f.)
+ces|these, those|plural
+son|his, her, its|possessive, masc.
+ses|his, her, its|possessive, plural
+mon|my|possessive, masc.
+ma|my|possessive, fem.
+mes|my|possessive, plural
+leur|their|possessive
+notre|our|possessive
+votre|your|possessive
+tout|all, everything|
+autre|other|adjective
+grand|big, tall|adjective
+bon|good|adjective
+nouveau|new|adjective, masc.
+premier|first|adjective
+dernier|last|adjective
+an|year|noun, masc.
+jour|day|noun, masc.
+année|year|noun, fem.
+homme|man|noun, masc.
+enfant|child|noun
+pays|country|noun, masc.
+monde|world|noun, masc.
+gouvernement|government|noun, masc.
+président|president|noun, masc.
+école|school|noun, fem.
+eau|water|noun, fem.
+temps|weather; time|noun, masc.
+faut|is necessary|il faut = you must / we need
+avoir|to have|verb
+être|to be|verb
+aller|to go|verb
+dire|to say|verb
+voir|to see|verb
+venir|to come|verb
+pouvoir|to be able to, can|verb
+vouloir|to want|verb
+savoir|to know|verb
+`;
+const DICT = {};
+DICT_SRC.trim().split("\n").forEach(l=>{const [w,m,n]=l.split("|");DICT[w]={m,n:n||""}});
+
+const PHRASES = [
+ ["il y a","there is / there are (also: ago)"],["de plus en plus","more and more"],["à pied","on foot"],
+ ["il fait très froid","it is very cold"],["il fait","the weather is / it is (weather)"],["il va faire beau","the weather will be nice"],
+ ["en bois","made of wood"],["vin chaud","mulled wine"],["tous les jours","every day"],["a faim","is hungry"],
+ ["s'appelle","is called"],["deux fois plus","twice as many"],["moins cher que","cheaper than"],
+ ["pistes cyclables","bike lanes"],["ont peur de","are afraid of"],["à côté des","next to the"],["en plus","more, extra"],
+ ["près d'","near"],["s'est perdue","got lost"],["en moyenne","on average"],["ne sont pas","are not"],
+ ["continuent d'","keep on (doing)"],["a dit","said"],["ont vu","saw"],["sont venus","came"],["a augmenté","has gone up"],
+ ["est restée","stayed"],["est repartie","went back"],["fait partie","is part of"]
+];
+
+// ---------- helpers ----------
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s=>s.toLowerCase().replace(/’/g,"'");
+const store = {get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let saved = store.get("mam-saved",[]);   // [{w,m,n}]
+let read = store.get("mam-read",[]);
+let level = store.get("mam-level","all");
+let showEn = store.get("mam-en",false);
+let pasted = store.get("mam-paste","");
+const L = "a-zà-öø-ÿœæ";
+const TOK = new RegExp(`(aujourd['’]hui|[${L}]+['’](?=[${L}])|[${L}]+(?:-[${L}]+)*)`,"gi");
+
+function lookup(raw){
+  const k = norm(raw);
+  if(DICT[k]) return DICT[k];
+  if(k.endsWith("s") && DICT[k.slice(0,-1)]) return DICT[k.slice(0,-1)];
+  if(k.endsWith("e") && DICT[k.slice(0,-1)]) return DICT[k.slice(0,-1)];
+  return null;
+}
+function wordsHTML(text){
+  return text.split(new RegExp(TOK.source,"gi")).map((part,i)=>{
+    if(i%2===0) return esc(part);
+    const sv = saved.some(x=>x.w===norm(part));
+    return `<span class="w${sv?" saved":""}" data-w="${esc(part)}">${esc(part)}</span>`;
+  }).join("");
+}
+
+// ---------- illustrations ----------
+function art(kind){
+  const v = 'viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true"';
+  const A = {
+   snow:`<svg ${v}><rect width="400" height="240" fill="#c9d6f5"/><path d="M0 170 L40 150 L40 120 L70 120 L70 150 L110 135 L110 100 L150 100 L150 140 L200 120 L200 90 L215 60 L230 90 L230 130 L280 110 L280 140 L330 125 L330 95 L370 95 L370 140 L400 130 V240 H0Z" fill="#3a4a8c"/><path d="M0 200 Q100 175 200 195 T400 185 V240 H0Z" fill="#fff"/><g fill="#fff">${Array.from({length:40},(_,i)=>{let s=(i*7919)%400,t=(i*104729)%170;return `<circle cx="${s}" cy="${t}" r="${2+i%3}"/>`}).join("")}</g><g fill="#ffd66b"><rect x="120" y="112" width="8" height="10"/><rect x="290" y="120" width="8" height="10"/><rect x="345" y="105" width="8" height="10"/></g></svg>`,
+   market:`<svg ${v}><rect width="400" height="240" fill="#1b2a5e"/><g fill="#ffd66b">${Array.from({length:18},(_,i)=>`<circle cx="${10+i*22}" cy="${40+Math.sin(i)*8}" r="4"/>`).join("")}</g><path d="M0 40 Q100 55 200 40 T400 40" stroke="#ffd66b" stroke-width="1" fill="none" opacity=".6"/><g><path d="M60 130 L130 85 L200 130Z" fill="#d9302a"/><rect x="72" y="128" width="116" height="80" fill="#a8693a"/><rect x="85" y="140" width="90" height="34" fill="#ffe7a3"/><path d="M85 140 h90 v8 h-90z" fill="#fff"/></g><g><path d="M210 140 L280 100 L350 140Z" fill="#fff"/><rect x="222" y="138" width="116" height="70" fill="#8a5530"/><rect x="235" y="150" width="90" height="30" fill="#ffd66b"/></g><rect y="205" width="400" height="35" fill="#eef2ff"/></svg>`,
+   cat:`<svg ${v}><rect width="400" height="240" fill="#d9302a"/><rect x="40" y="40" width="320" height="130" rx="22" fill="#bfe0ff"/><path d="M40 140 L120 110 L200 135 L290 100 L360 125 V170 H40Z" fill="#7cc08a"/><rect x="40" y="170" width="320" height="70" fill="#2b2f3a"/><g fill="#121212"><ellipse cx="200" cy="170" rx="46" ry="28"/><circle cx="235" cy="138" r="24"/><path d="M218 122 L222 100 L234 116Z M240 116 L252 100 L254 124Z"/><path d="M155 170 Q130 150 140 130" stroke="#121212" stroke-width="9" fill="none" stroke-linecap="round"/></g><circle cx="243" cy="136" r="4" fill="#ffd66b"/><circle cx="229" cy="136" r="4" fill="#ffd66b"/></svg>`,
+   bike:`<svg ${v}><rect width="400" height="240" fill="#e8f0ff"/><rect y="190" width="400" height="50" fill="#3a4a8c"/><path d="M0 214 H400" stroke="#fff" stroke-width="4" stroke-dasharray="24 18"/><g fill="none" stroke="#1d3fd0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><circle cx="130" cy="150" r="42"/><circle cx="270" cy="150" r="42"/><path d="M130 150 L180 95 L250 95 L270 150 M180 95 L205 150 L250 95 M205 150 L130 150"/><path d="M172 80 h22 M250 95 L242 72 h18"/></g><circle cx="205" cy="150" r="9" fill="#d9302a"/><circle cx="330" cy="50" r="26" fill="#ffd66b"/></svg>`,
+   whale:`<svg ${v}><rect width="400" height="240" fill="#bcd2ff"/><circle cx="320" cy="56" r="28" fill="#fff4c2"/><path d="M0 120 H400 V240 H0Z" fill="#1d3fd0"/><path d="M60 130 Q110 70 210 95 Q260 108 290 135 Q300 110 325 98 Q318 125 340 140 Q300 140 285 145 Q190 160 60 130Z" fill="#26325f"/><path d="M90 128 Q170 145 250 138" stroke="#9fb0e6" stroke-width="4" fill="none"/><circle cx="105" cy="113" r="4" fill="#fff"/><path d="M150 85 q-6 -25 -16 -35 M150 85 q4 -26 16 -36" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><g stroke="#8fb0ff" stroke-width="3" fill="none">${[150,175,200,222].map((y,i)=>`<path d="M${i*30} ${y} q20 -8 40 0 t40 0 t40 0"/>`).join("")}</g></svg>`,
+   bread:`<svg ${v}><rect width="400" height="240" fill="#fff1d6"/><rect x="0" y="170" width="400" height="70" fill="#1d3fd0"/><g transform="rotate(-12 200 140)"><rect x="50" y="110" width="300" height="56" rx="28" fill="#c97b2f"/><rect x="50" y="110" width="300" height="22" rx="11" fill="#e3a35a"/><g stroke="#f6d39a" stroke-width="6" stroke-linecap="round">${[100,150,200,250,300].map(x=>`<path d="M${x-14} 132 L${x+14} 120"/>`).join("")}</g></g><text x="300" y="215" font-family="Source Sans 3,sans-serif" font-weight="700" font-size="30" fill="#fff">1,20 €</text></svg>`
+  };
+  return A[kind]||"";
+}
+
+// ---------- views ----------
+const app = $("#app");
+function setNav(v){document.querySelectorAll(".nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.go===v))}
+function updateCount(){$("#cnt").textContent=saved.length}
+
+function viewHome(){
+  setNav("home");
+  const list = STORIES.filter(s=>level==="all"||s.lvl===level);
+  app.innerHTML = `
+   <div class="bar">
+     <div class="seg" role="group" aria-label="Level">${["all","A1","A2"].map(l=>`<button data-lvl="${l}" aria-pressed="${level===l}">${l==="all"?"All":l}</button>`).join("")}</div>
+     <p class="hint">Open a story, then press and hold any word to see its meaning.</p>
+   </div>
+   <div class="grid">${list.map(s=>`
+     <button class="card" data-open="${s.id}">
+       <div class="art">${art(s.art)}</div>
+       <div class="txt">
+         <div class="meta"><span class="lvl ${s.lvl.toLowerCase()}">${s.lvl}</span><span>${s.s.length} sentences</span>${read.includes(s.id)?'<span class="done">✓ Read</span>':""}</div>
+         <h2>${esc(s.t)}</h2><p>${esc(s.s[0][0])}</p>
+       </div>
+     </button>`).join("")}
+   </div>
+   <p class="foot">Practice stories written in a news style for A1–A2 learners. They are examples, not live news.</p>`;
+}
+
+function readerBody(sentences){
+  return sentences.map(([fr,en])=>`<p class="sent">${wordsHTML(fr)}${en?`<span class="en"${showEn?"":" hidden"}>${esc(en)}</span>`:""}</p>`).join("");
+}
+function viewStory(id){
+  const s = STORIES.find(x=>x.id===id); if(!s) return viewHome();
+  setNav("");
+  if(!read.includes(id)){read.push(id);store.set("mam-read",read)}
+  app.innerHTML = `<article class="reader">
+    <button class="back" data-go="home">← All stories</button>
+    <div class="art">${art(s.art)}</div>
+    <div class="meta"><span class="lvl ${s.lvl.toLowerCase()}">${s.lvl}</span></div>
+    <h2 class="text-h">${wordsHTML(s.t)}</h2>
+    <p class="en-h" ${showEn?"":"hidden"}>${esc(s.te)}</p>
+    <div class="tools"><label class="switch"><input type="checkbox" id="en" ${showEn?"checked":""}> Show English</label><span class="hint">Press and hold a word</span></div>
+    <div class="text">${readerBody(s.s)}</div>
+  </article>`;
+  app.querySelector(".text-h").classList.add("text");
+  window.scrollTo(0,0);
+}
+function viewWords(){
+  setNav("mots");
+  app.innerHTML = `<section class="words">
+    <h2>Mes mots</h2><p class="hint">Words you saved while reading. Tap a meaning to hide or show it and test yourself.</p>
+    ${saved.length?`<div class="row" style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="hideall">Hide all meanings</button><button class="btn" id="showall">Show all</button></div>
+    <ul class="wl">${saved.map((x,i)=>`<li><div><div class="f">${esc(x.w)}</div><div class="e" data-flip>${esc(x.m)}${x.n?` · <span style="font-size:14px">${esc(x.n)}</span>`:""}</div></div><button class="btn" data-del="${i}" aria-label="Remove ${esc(x.w)}">Remove</button></li>`).join("")}</ul>`
+    :`<p class="empty">No words yet. Open a story, hold a word, and tap “Save word”.</p>`}
+  </section>`;
+}
+function viewPaste(){
+  setNav("coller");
+  app.innerHTML = `<section class="paste">
+    <h2>Paste a text</h2>
+    <p class="hint">Copy a short article from an easy-French news site (for example RFI “Journal en français facile” or 1jour1actu) and paste it here. Then hold any word. Words outside the built-in dictionary get a WordReference link.</p>
+    <textarea id="pt" placeholder="Collez votre texte ici…">${esc(pasted)}</textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn pri" id="go">Read this text</button><button class="btn" id="clr">Clear</button></div>
+    <div class="text" id="pout" style="margin-top:26px">${pasted?readerBody(splitSent(pasted)):""}</div>
+  </section>`;
+}
+function splitSent(t){return t.split(/\n+/).filter(Boolean).map(p=>[p,""])}
+
+function route(){
+  closePop();
+  const h = location.hash.slice(1);
+  if(h.startsWith("a-")) viewStory(h.slice(2));
+  else if(h==="mots") viewWords();
+  else if(h==="coller") viewPaste();
+  else viewHome();
+}
+function go(v){ const h = v==="home"?"":v; if(location.hash.slice(1)===h) route(); else location.hash=h; }
+
+// ---------- long press ----------
+let timer=null, pressEl=null, sx=0, sy=0, fired=false;
+const HOLD=450;
+function cancelPress(){clearTimeout(timer);timer=null;if(pressEl)pressEl.classList.remove("pressing");pressEl=null}
+document.addEventListener("pointerdown",e=>{
+  const w = e.target.closest(".text .w"); if(!w) return;
+  cancelPress(); fired=false; pressEl=w; sx=e.clientX; sy=e.clientY;
+  w.classList.add("pressing");
+  timer=setTimeout(()=>{fired=true;const el=pressEl;cancelPress();showWord(el)},HOLD);
+});
+document.addEventListener("pointermove",e=>{if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)cancelPress()});
+["pointerup","pointercancel","scroll"].forEach(t=>document.addEventListener(t,cancelPress,true));
+document.addEventListener("contextmenu",e=>{if(e.target.closest(".text"))e.preventDefault()});
+
+function phraseFor(word,sentence){
+  const s=" "+norm(sentence)+" ", w=norm(word);
+  return PHRASES.filter(([p])=>s.includes(p) && (p.match(TOK)||[]).some(x=>norm(x)===w))
+    .sort((a,b)=>b[0].length-a[0].length)[0];
+}
+function showWord(el){
+  document.querySelectorAll(".w.on").forEach(x=>x.classList.remove("on"));
+  el.classList.add("on");
+  const raw = el.dataset.w, d = lookup(raw), sent = el.closest(".sent,.text-h")?.textContent||"";
+  const ph = phraseFor(raw,sent);
+  const key = norm(raw);
+  const isSaved = saved.some(x=>x.w===key);
+  $("#pop").innerHTML = `<div class="scrim" data-close></div>
+   <div class="sheet" role="dialog" aria-label="Meaning of ${esc(raw)}">
+    <div class="hd"><div class="fr">${esc(raw)}</div><button class="x" data-close aria-label="Close">×</button></div>
+    ${d?`<div class="mean">${esc(d.m)}</div><p class="note">${esc(d.n)}</p>`
+       :`<div class="mean">Not in the built-in dictionary</div><p class="note">Look it up on WordReference below.</p>`}
+    ${ph?`<p class="phr"><b>${esc(ph[0])}</b> = ${esc(ph[1])}</p>`:""}
+    <div class="row">
+      ${d?`<button class="btn pri" id="save" ${isSaved?"disabled":""}>${isSaved?"Saved ✓":"Save word"}</button>`:""}
+      <button class="btn" id="say">🔊 Listen</button>
+      <a class="btn" style="text-decoration:none;display:inline-flex;align-items:center" href="https://www.wordreference.com/fren/${encodeURIComponent(key.replace(/'$/,""))}" target="_blank" rel="noopener">WordReference</a>
+    </div>
+   </div>`;
+  $("#pop").dataset.w = key;
+  $("#pop").dataset.sent = sent;
+}
+function closePop(){$("#pop").innerHTML="";document.querySelectorAll(".w.on").forEach(x=>x.classList.remove("on"))}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+// ---------- clicks ----------
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(fired && t.closest(".text .w")){fired=false;return}
+  if(t.closest("[data-close]")) return closePop();
+  const g=t.closest("[data-go]"); if(g) return go(g.dataset.go);
+  if(t.id==="home") return go("home");
+  const o=t.closest("[data-open]"); if(o){location.hash="a-"+o.dataset.open;return}
+  const lv=t.closest("[data-lvl]"); if(lv){level=lv.dataset.lvl;store.set("mam-level",level);return viewHome()}
+  if(t.id==="save"){const k=$("#pop").dataset.w,d=lookup(k);if(d&&!saved.some(x=>x.w===k)){saved.unshift({w:k,m:d.m,n:d.n});store.set("mam-saved",saved);updateCount();document.querySelectorAll(".text .w").forEach(x=>{if(norm(x.dataset.w)===k)x.classList.add("saved")})}t.textContent="Saved ✓";t.disabled=true;return}
+  if(t.closest("#say")) return speak($("#pop").dataset.w.replace(/'$/,"e"));
+  const del=t.closest("[data-del]"); if(del){saved.splice(+del.dataset.del,1);store.set("mam-saved",saved);updateCount();return viewWords()}
+  if(t.closest("[data-flip]")) return t.closest("[data-flip]").classList.toggle("hide");
+  if(t.id==="hideall"||t.id==="showall") return document.querySelectorAll("[data-flip]").forEach(x=>x.classList.toggle("hide",t.id==="hideall"));
+  if(t.id==="go"){pasted=$("#pt").value.trim();store.set("mam-paste",pasted);$("#pout").innerHTML=readerBody(splitSent(pasted));return}
+  if(t.id==="clr"){pasted="";store.set("mam-paste","");$("#pt").value="";$("#pout").innerHTML="";return}
+});
+document.addEventListener("change",e=>{if(e.target.id==="en"){showEn=e.target.checked;store.set("mam-en",showEn);document.querySelectorAll(".sent .en,.en-h").forEach(x=>x.hidden=!showEn)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePop()});
+window.addEventListener("hashchange",route);
+
+$("#today").textContent = new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+updateCount();
+route();
+}
+</script>
